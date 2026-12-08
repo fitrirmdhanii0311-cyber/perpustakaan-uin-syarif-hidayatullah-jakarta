@@ -1,7 +1,8 @@
 /* ==========================================================
    script.js - Perpustakaan UIN Syarif Hidayatullah Jakarta
-   Fitur: gambar pengganti, jendela layanan (modal),
-          lightbox galeri, menu aktif saat scroll
+   Fitur: penanganan gambar (coba ekstensi lain + gambar pengganti),
+          jendela layanan (modal), lightbox galeri,
+          menu aktif saat scroll
    ========================================================== */
 
 (function () {
@@ -10,8 +11,10 @@
   var tombolTerakhir = null;
 
   /* ==========================================================
-     0. GAMBAR PENGGANTI (jika file foto belum ada / gagal dimuat)
+     0. GAMBAR: coba ekstensi lain, lalu gambar pengganti
      ========================================================== */
+
+  var EKSTENSI = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'];
 
   function buatPengganti(teks) {
     var aman = String(teks).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -21,7 +24,7 @@
       '<stop offset="0" stop-color="#dfeae4"/><stop offset="1" stop-color="#c3d7cc"/>' +
       '</linearGradient></defs>' +
       '<rect width="800" height="600" fill="url(#g)"/>' +
-      '<text x="400" y="290" font-size="90" text-anchor="middle"></text>' +
+      '<text x="400" y="290" font-size="90" text-anchor="middle">📚</text>' +
       '<text x="400" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="36" ' +
       'font-weight="600" text-anchor="middle" fill="#2b4a3f">' + aman + '</text>' +
       '<text x="400" y="415" font-family="Segoe UI, Arial, sans-serif" font-size="22" ' +
@@ -30,17 +33,54 @@
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   }
 
-  function pasangPengganti(img) {
-    if (img.getAttribute('data-pengganti') === '1') return;
-    img.setAttribute('data-pengganti', '1');
-    img.src = buatPengganti(img.getAttribute('data-nama') || img.alt || 'Foto');
+  function siapkanGambar(img) {
+    var asli = img.getAttribute('src') || '';
+    var m = asli.match(/^(.*)\.([A-Za-z0-9]+)$/);
+    var coba = [];
+    if (m) {
+      EKSTENSI.forEach(function (e) {
+        if (e !== m[2]) coba.push(m[1] + '.' + e);
+      });
+    }
+
+    var ket = img.parentElement ? img.parentElement.querySelector('figcaption') : null;
+    var nama = img.getAttribute('data-nama') || (ket ? ket.textContent : '') || img.alt || 'Foto';
+    var selesai = false;
+
+    function gagal() {
+      if (selesai) return;
+      if (coba.length) {
+        img.src = coba.shift();            // coba ekstensi lain
+      } else {
+        selesai = true;
+        img.src = buatPengganti(nama);     // semua gagal: pakai gambar pengganti
+      }
+    }
+
+    img.addEventListener('error', gagal);
+    if (img.complete && img.naturalWidth === 0) gagal();
   }
 
-  document.querySelectorAll('img[data-nama]').forEach(function (img) {
-    img.addEventListener('error', function () { pasangPengganti(img); });
-    // Jika gambar sudah gagal dimuat sebelum script berjalan
-    if (img.complete && img.naturalWidth === 0) pasangPengganti(img);
-  });
+  document.querySelectorAll('.galeri img, .tentang img').forEach(siapkanGambar);
+
+  // Gambar latar header: coba beberapa ekstensi
+  (function () {
+    var header = document.getElementById('beranda');
+    if (!header) return;
+    var daftar = EKSTENSI.map(function (e) { return 'images/gedung.' + e; });
+
+    (function coba() {
+      if (!daftar.length) return;
+      var url = daftar.shift();
+      var tes = new Image();
+      tes.onload = function () {
+        header.style.backgroundImage =
+          'linear-gradient(rgba(43, 74, 63, .78), rgba(43, 74, 63, .88)), url("' + url + '")';
+      };
+      tes.onerror = coba;
+      tes.src = url;
+    })();
+  })();
 
   /* ==========================================================
      1. MODAL LAYANAN
@@ -139,7 +179,8 @@
 
   document.querySelectorAll('.galeri img').forEach(function (img) {
     img.addEventListener('click', function () {
-      lbGambar.src = img.src;
+      if (!lightbox) return;
+      lbGambar.src = img.currentSrc || img.src;
       lbGambar.alt = img.alt;
       var ket = img.parentElement.querySelector('figcaption');
       lbKet.textContent = ket ? ket.textContent : '';
