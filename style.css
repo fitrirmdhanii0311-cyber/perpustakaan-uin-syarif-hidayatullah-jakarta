@@ -1,7 +1,4 @@
-/* ==========================================================
-   style.css - Perpustakaan UIN Syarif Hidayatullah Jakarta
-   Palet kalem: sage green, krem, emas pasir
-   ========================================================== */
+
 
 :root {
   --hijau: #3f6b5a;          /* hijau sage utama */
@@ -42,13 +39,13 @@ img { max-width: 100%; }
 header {
   background-color: #2b4a3f;
   background-image:
-    linear-gradient(rgba(43, 74, 63, .78), rgba(43, 74, 63, .88)),
+    linear-gradient(rgba(17, 38, 63, .0.82), rgba(29, 59, 93, 0.78)),
     url("images/gedung.jpg");
   background-size: cover;
   background-position: center;
   color: #f4f1e8;
   text-align: center;
-  padding: 90px 20px 80px;
+  padding: 80px 20px 70px;
 }
 
 header h1 {
