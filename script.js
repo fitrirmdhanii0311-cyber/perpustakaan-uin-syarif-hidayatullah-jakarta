@@ -1,14 +1,17 @@
 /* ==========================================================
    script.js - Perpustakaan UIN Syarif Hidayatullah Jakarta
-   Fitur: jendela layanan (modal), fokus keyboard, menu aktif
+   Fitur: jendela layanan (modal), lightbox galeri,
+          fokus keyboard, menu aktif saat scroll
    ========================================================== */
 
 (function () {
   'use strict';
 
-  var tombolTerakhir = null; // tombol yang membuka modal, untuk mengembalikan fokus
+  var tombolTerakhir = null;   // tombol yang membuka modal, untuk mengembalikan fokus
 
-  /* ---------- MODAL ---------- */
+  /* ==========================================================
+     1. MODAL LAYANAN
+     ========================================================== */
 
   function bukaModal(id, pemicu) {
     var modal = document.getElementById(id);
@@ -55,63 +58,3 @@
   });
 
   // Klik area gelap di luar kotak modal
-  document.querySelectorAll('.modal').forEach(function (modal) {
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal) tutupSemuaModal();
-    });
-  });
-
-  // Keyboard: Esc menutup, Tab dikunci di dalam modal yang terbuka
-  document.addEventListener('keydown', function (e) {
-    var modalAktif = document.querySelector('.modal:not([hidden])');
-    if (!modalAktif) return;
-
-    if (e.key === 'Escape') {
-      tutupSemuaModal();
-      return;
-    }
-
-    if (e.key === 'Tab') {
-      var fokusable = modalAktif.querySelectorAll(
-        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
-      if (!fokusable.length) return;
-
-      var pertama = fokusable[0];
-      var terakhir = fokusable[fokusable.length - 1];
-
-      if (e.shiftKey && document.activeElement === pertama) {
-        e.preventDefault();
-        terakhir.focus();
-      } else if (!e.shiftKey && document.activeElement === terakhir) {
-        e.preventDefault();
-        pertama.focus();
-      }
-    }
-  });
-
-  /* ---------- MENU AKTIF SAAT SCROLL ---------- */
-
-  var linkMenu = document.querySelectorAll('nav a[href^="#"]');
-  var bagian = [];
-
-  linkMenu.forEach(function (link) {
-    var target = document.querySelector(link.getAttribute('href'));
-    if (target) bagian.push({ link: link, el: target });
-  });
-
-  function tandaiMenuAktif() {
-    var posisi = window.scrollY + 120;
-    var aktif = null;
-
-    bagian.forEach(function (b) {
-      if (b.el.offsetTop <= posisi) aktif = b;
-    });
-
-    linkMenu.forEach(function (l) { l.classList.remove('aktif'); });
-    if (aktif) aktif.link.classList.add('aktif');
-  }
-
-  window.addEventListener('scroll', tandaiMenuAktif, { passive: true });
-  window.addEventListener('load', tandaiMenuAktif);
-})();
